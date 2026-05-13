@@ -6,6 +6,7 @@ import (
 
 	"mi_app/backend/internal/database"
 	"mi_app/backend/internal/handler"
+	"mi_app/backend/internal/middleware"
 	"mi_app/backend/internal/repository"
 	"mi_app/backend/internal/usecase"
 )
@@ -15,7 +16,7 @@ func withCORS(next http.HandlerFunc) http.HandlerFunc {
 
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(http.StatusOK)
@@ -37,7 +38,9 @@ func main() {
 	repo := repository.NewUserRepository(db)
 	userUsecase := usecase.NewUserUsecase(repo)
 	userHandler := handler.NewUserHandler(userUsecase)
+	authHandler := handler.NewAuthHandler(userUsecase)
 
+	// 🔐 GET USERS PROTEGIDO CON JWT
 	http.HandleFunc("/users", withCORS(func(w http.ResponseWriter, r *http.Request) {
 
 		if r.Method == http.MethodPost {
@@ -46,14 +49,22 @@ func main() {
 		}
 
 		if r.Method == http.MethodGet {
-			userHandler.GetUsers(w, r)
+			middleware.AuthMiddleware(userHandler.GetUsers)(w, r)
 			return
 		}
 
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}))
 
-	fmt.Println("Servidor corriendo en puerto 8080")
+	http.HandleFunc("/login", withCORS(authHandler.Login))
 
-	http.ListenAndServe(":8080", nil)
+	//fmt.Println("ANTES DE LISTEN")
+
+	err = http.ListenAndServe(":8080", nil)
+
+	//fmt.Println("DESPUES DE LISTEN")
+
+	if err != nil {
+		fmt.Println("Error servidor:", err)
+	}
 }
