@@ -1,0 +1,11 @@
+{
+  "@@locale": "de",
+  "login": "Anmeldung",
+  "email": "E-Mail",
+  "password": "Passwort",
+  "enter": "Einloggen",
+  "createAccount": "Konto erstellen",
+  "forgotPassword": "Passwort vergessen?",
+  "invalidCredentials": "Ungültige Anmeldedaten",
+  "unexpectedError": "Unerwarteter Fehler"
+}

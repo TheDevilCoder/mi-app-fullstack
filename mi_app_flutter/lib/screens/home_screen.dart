@@ -1,84 +1,39 @@
 import 'package:flutter/material.dart';
+import '../services/token_storage_service.dart';
 
-import '../services/api_service.dart';
-import '../services/token_storage.dart';
-
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
+  Future<void> logout(BuildContext context) async {
+    await TokenStorage.clear();
 
-class _HomeScreenState extends State<HomeScreen> {
-  final api = ApiService();
+    if (!context.mounted) return;
 
-  List users = [];
-
-  @override
-  void initState() {
-    super.initState();
-    loadUsers();
-  }
-
-  void loadUsers() async {
-    try {
-      final token = await TokenStorage.getToken();
-
-      if (token == null) return;
-      print("antes");
-      final data = await api.getUsers(token);
-      print(data);
-      print("luego");
-
-      setState(() {
-        users = data;
-      });
-    } catch (e) {
-      print("ERROR:");
-      print(e);
-    }
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      "/login",
+      (route) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Usuarios"),
+        title: const Text("HOME"),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await TokenStorage.clearToken();
-
-              if (!mounted) return;
-
-              Navigator.pushReplacementNamed(context, '/login');
-            },
+            onPressed: () => logout(context),
           ),
         ],
       ),
-      body: users.isEmpty
-          ? const Center(
-              child: Text("No hay usuarios"),
-            )
-          : ListView.builder(
-              itemCount: users.length,
-              itemBuilder: (context, index) {
-                final user = users[index];
-
-                return ListTile(
-                  title: Text(
-                    (user["name"] ?? user["Name"] ?? "").toString(),
-                  ),
-                  subtitle: Text(
-                    (user["email"] ?? user["Email"] ?? "").toString(),
-                  ),
-                  // title: Text(user["name"].toString()),
-                  // subtitle: Text(user["email"].toString()),
-                );
-              },
-            ),
+      body: const Center(
+        child: Text(
+          "Bienvenido 👋",
+          style: TextStyle(fontSize: 24),
+        ),
+      ),
     );
   }
 }

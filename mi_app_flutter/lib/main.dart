@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
-import 'services/token_storage.dart';
+import 'screens/reset_password_screen.dart';
+import 'services/token_storage_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -25,15 +26,33 @@ class _MyAppState extends State<MyApp> {
     checkLogin();
   }
 
-  void checkLogin() async {
-    final token = await TokenStorage.getToken();
+  Future<void> checkLogin() async {
+    final uri = Uri.base;
+
+    // 🔥 RESET PASSWORD FLOW
+    if (uri.path.contains("reset-password")) {
+      final resetToken = uri.queryParameters['token'] ?? "";
+
+      setState(() {
+        screen = ResetPasswordScreen(
+          token: resetToken,
+        );
+        loading = false;
+      });
+
+      return;
+    }
+
+    // 🔐 CHECK SESSION (JWT)
+    final accessToken = await TokenStorage.getAccessToken();
 
     setState(() {
-      if (token != null && token.isNotEmpty) {
+      if (accessToken != null && accessToken.isNotEmpty) {
         screen = const HomeScreen();
       } else {
         screen = const LoginScreen();
       }
+
       loading = false;
     });
   }

@@ -1,0 +1,11 @@
+{
+  "@@locale": "pt",
+  "login": "Login",
+  "email": "Email",
+  "password": "Senha",
+  "enter": "Entrar",
+  "createAccount": "Criar conta",
+  "forgotPassword": "Esqueceu sua senha?",
+  "invalidCredentials": "Credenciais inválidas",
+  "unexpectedError": "Erro inesperado"
+}
