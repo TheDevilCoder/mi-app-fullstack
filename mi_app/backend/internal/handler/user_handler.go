@@ -16,6 +16,10 @@ func NewUserHandler(u *usecase.UserUsecase) *UserHandler {
 	return &UserHandler{usecase: u}
 }
 
+// =========================
+// CREATE USER
+// =========================
+
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
@@ -24,12 +28,6 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request dto.RegisterRequest
-
-	// var request struct {
-	// 	Name     string `json:"name"`
-	// 	Email    string `json:"email"`
-	// 	Password string `json:"password"`
-	// }
 
 	err := json.NewDecoder(r.Body).Decode(&request)
 	if err != nil {
@@ -43,49 +41,14 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		request.Password,
 	)
 
-	// // if err != nil {
-	// // 	http.Error(w, err.Error(), http.StatusInternalServerError)
-	// // 	return
-	// // }
-	// if err != nil {
-
-	// 	if err.Error() == "email ya registrado" {
-	// 		http.Error(w, err.Error(), http.StatusBadRequest)
-	// 		return
-	// 	}
-
-	// 	http.Error(w, err.Error(), http.StatusInternalServerError)
-	// 	return
-	// }
-
-	// Nuevo mensaje de error con funcionalidad de manejo de errores
 	if err != nil {
-
 		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
 
-		if err.Error() == "email ya registrado" {
-
-			w.WriteHeader(http.StatusBadRequest)
-
-			json.NewEncoder(w).Encode(
-				dto.ErrorResponse{
-					Code:    "USER_ALREADY_EXISTS",
-					Message: "email ya registrado",
-				},
-			)
-
-			return
-		}
-
-		w.WriteHeader(http.StatusInternalServerError)
-
-		json.NewEncoder(w).Encode(
-			dto.ErrorResponse{
-				Code:    "INTERNAL_ERROR",
-				Message: "error interno",
-			},
-		)
-
+		json.NewEncoder(w).Encode(map[string]string{
+			"code":    "USER_CREATE_ERROR",
+			"message": err.Error(),
+		})
 		return
 	}
 
@@ -93,6 +56,10 @@ func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(user)
 }
+
+// =========================
+// GET USERS
+// =========================
 
 func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 
@@ -109,4 +76,88 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(users)
+}
+
+// =========================
+// FORGOT PASSWORD
+// =========================
+
+func (h *UserHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
+
+	var body struct {
+		Email string `json:"email"`
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+
+	err = h.usecase.ForgotPassword(body.Email)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "mail enviado",
+	})
+}
+
+// =========================
+// RESET PASSWORD
+// =========================
+
+func (h *UserHandler) ResetPassword(w http.ResponseWriter, r *http.Request) {
+
+	var body struct {
+		Token       string `json:"token"`
+		NewPassword string `json:"newPassword"`
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+
+	err = h.usecase.ResetPassword(body.Token, body.NewPassword)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "password actualizada",
+	})
+}
+
+// =========================
+// RESET INFO
+// =========================
+
+func (h *UserHandler) GetResetInfo(w http.ResponseWriter, r *http.Request) {
+
+	token := r.URL.Query().Get("token")
+
+	name, email, err := h.usecase.GetResetUserInfo(token)
+	if err != nil {
+
+		w.WriteHeader(http.StatusBadRequest)
+
+		json.NewEncoder(w).Encode(map[string]string{
+			"code":    "INVALID_TOKEN",
+			"message": err.Error(),
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{
+		"name":  name,
+		"email": email,
+	})
 }

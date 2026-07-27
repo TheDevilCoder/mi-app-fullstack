@@ -59,7 +59,8 @@ const Map<String, String> ptBR = {
   "HAS_NUMBERS": "Contém números",
   "HAS_SPECIAL": "Contém caractere especial",
   "MINIMUM": "Mínimo",
-  "CHARACTERS": "caracteres"
+  "CHARACTERS": "caracteres",
+  "noPacks": "Não há pacotes para abrir"
 };
 
 // const Map<String, String> ptBR = {

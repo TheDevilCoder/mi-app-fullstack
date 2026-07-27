@@ -59,7 +59,8 @@ const Map<String, String> esAR = {
   "HAS_NUMBERS": "Contiene números",
   "HAS_SPECIAL": "Contiene carácter especial",
   "MINIMUM": "Mínimo",
-  "CHARACTERS": "caracteres"
+  "CHARACTERS": "caracteres",
+  "noPacks": "No hay paquetes para abrir",
 };
 
 // const Map<String, String> esAR = {

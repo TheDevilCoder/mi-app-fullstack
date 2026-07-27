@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
-import '../utils/validators.dart';
-import '../core/api_exception.dart';
-import '../l10n/app_messages.dart';
+import '../../services/auth_service.dart';
+import '../../utils/validators.dart';
+import '../../core/api_exception.dart';
+import '../../l10n/app_messages.dart';
 
 class RequestResetScreen extends StatefulWidget {
   const RequestResetScreen({

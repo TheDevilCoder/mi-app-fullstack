@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
-import '../utils/validators.dart';
-import '../widgets/password_field.dart';
-import '../core/api_exception.dart';
+import '../../services/auth_service.dart';
+import '../../utils/validators.dart';
+import '../../widgets/password_field.dart';
+import '../../core/api_exception.dart';
+import '../../l10n/app_messages.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -16,8 +17,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
+
   final emailController = TextEditingController();
+
   final passwordController = TextEditingController();
+
   final confirmPasswordController = TextEditingController();
 
   bool loading = false;
@@ -27,10 +31,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? passwordError;
 
   Future<void> register() async {
-    if (!formKey.currentState!.validate()) return;
+    if (!formKey.currentState!.validate()) {
+      return;
+    }
 
     setState(() {
       loading = true;
+
       registerError = null;
       emailError = null;
       passwordError = null;
@@ -45,23 +52,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (!mounted) return;
 
-      // UX FIX: limpiar estado antes de salir
-      nameController.clear();
-      emailController.clear();
-      passwordController.clear();
-      confirmPasswordController.clear();
-
-      registerError = null;
-      emailError = null;
-      passwordError = null;
-
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Usuario creado 🚀"),
+        SnackBar(
+          content: Text(
+            AppMessages.get(
+              "user_created",
+            ),
+          ),
         ),
       );
 
-      // UX FIX: volver limpio al login
       Navigator.pushNamedAndRemoveUntil(
         context,
         "/login",
@@ -73,27 +73,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() {
         switch (e.code) {
           case "USER_ALREADY_EXISTS":
-            emailError = "El email ya está registrado";
+            emailError = AppMessages.get(
+              "USER_ALREADY_EXISTS",
+            );
             break;
 
           case "INVALID_EMAIL":
-            emailError = "Email inválido";
+            emailError = AppMessages.get(
+              "INVALID_EMAIL",
+            );
             break;
 
           case "WEAK_PASSWORD":
-            passwordError = "La contraseña no cumple los requisitos";
+            passwordError = AppMessages.get(
+              "WEAK_PASSWORD",
+            );
             break;
 
           default:
-            registerError =
-                e.message.isNotEmpty ? e.message : "Error al crear usuario";
+            registerError = e.message.isNotEmpty
+                ? e.message
+                : AppMessages.get(
+                    "unexpected_error",
+                  );
         }
       });
     } catch (_) {
       if (!mounted) return;
 
       setState(() {
-        registerError = "Error inesperado";
+        registerError = AppMessages.get(
+          "unexpected_error",
+        );
       });
     } finally {
       if (!mounted) return;
@@ -107,9 +118,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     nameController.dispose();
+
     emailController.dispose();
+
     passwordController.dispose();
+
     confirmPasswordController.dispose();
+
     super.dispose();
   }
 
@@ -117,11 +132,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Crear cuenta"),
+        title: Text(
+          AppMessages.get(
+            "create_account",
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(
+            20,
+          ),
           child: Form(
             key: formKey,
             child: Column(
@@ -129,59 +150,89 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: nameController,
                   validator: Validators.required,
-                  decoration: const InputDecoration(
-                    labelText: "Nombre",
+                  decoration: InputDecoration(
+                    labelText: AppMessages.get(
+                      "name",
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: 10,
+                ),
                 TextFormField(
                   controller: emailController,
                   validator: Validators.email,
                   decoration: InputDecoration(
-                    labelText: "Email",
+                    labelText: AppMessages.get(
+                      "email",
+                    ),
                     errorText: emailError,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: 10,
+                ),
                 PasswordField(
                   controller: passwordController,
-                  label: "Password",
+                  label: AppMessages.get(
+                    "password",
+                  ),
                   validator: Validators.password,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: 10,
+                ),
                 PasswordField(
                   controller: confirmPasswordController,
-                  label: "Repetir Password",
+                  label: AppMessages.get(
+                    "repeat_password",
+                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Repetí la contraseña";
+                      return AppMessages.get(
+                        "repeat_password_required",
+                      );
                     }
 
                     if (value != passwordController.text) {
-                      return "Las contraseñas no coinciden";
+                      return AppMessages.get(
+                        "passwords_not_match",
+                      );
                     }
 
                     return null;
                   },
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(
+                  height: 10,
+                ),
                 if (passwordError != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(
+                      bottom: 10,
+                    ),
                     child: Text(
                       passwordError!,
-                      style: const TextStyle(color: Colors.red),
+                      style: const TextStyle(
+                        color: Colors.red,
+                      ),
                     ),
                   ),
                 if (registerError != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(
+                      bottom: 10,
+                    ),
                     child: Text(
                       registerError!,
-                      style: const TextStyle(color: Colors.red),
+                      style: const TextStyle(
+                        color: Colors.red,
+                      ),
                     ),
                   ),
-                const SizedBox(height: 20),
+                const SizedBox(
+                  height: 20,
+                ),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -192,7 +243,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 20,
                             child: CircularProgressIndicator(),
                           )
-                        : const Text("Crear cuenta"),
+                        : Text(
+                            AppMessages.get(
+                              "create_account",
+                            ),
+                          ),
                   ),
                 ),
               ],

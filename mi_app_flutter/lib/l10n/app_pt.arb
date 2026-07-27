@@ -7,5 +7,6 @@
   "createAccount": "Criar conta",
   "forgotPassword": "Esqueceu sua senha?",
   "invalidCredentials": "Credenciais inválidas",
-  "unexpectedError": "Erro inesperado"
+  "unexpectedError": "Erro inesperado",
+  "noPacks": "Não há pacotes para abrir"
 }

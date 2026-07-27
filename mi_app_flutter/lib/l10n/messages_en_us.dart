@@ -59,7 +59,8 @@ const Map<String, String> enUS = {
   "HAS_NUMBERS": "Contains numbers",
   "HAS_SPECIAL": "Contains special character",
   "MINIMUM": "Minimum",
-  "CHARACTERS": "characters"
+  "CHARACTERS": "characters",
+  "noPacks": "No packs available to open"
 };
 
 // const Map<String, String> enUS = {

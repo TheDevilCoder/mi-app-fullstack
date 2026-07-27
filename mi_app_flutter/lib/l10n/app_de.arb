@@ -7,5 +7,6 @@
   "createAccount": "Konto erstellen",
   "forgotPassword": "Passwort vergessen?",
   "invalidCredentials": "Ungültige Anmeldedaten",
-  "unexpectedError": "Unerwarteter Fehler"
+  "unexpectedError": "Unerwarteter Fehler",
+  "noPacks": "Keine Pakete zum Öffnen verfügbar"
 }

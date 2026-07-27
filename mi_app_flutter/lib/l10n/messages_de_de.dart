@@ -59,7 +59,8 @@ const Map<String, String> deDE = {
   "HAS_NUMBERS": "Enthält Zahlen",
   "HAS_SPECIAL": "Enthält Sonderzeichen",
   "MINIMUM": "Mindestens",
-  "CHARACTERS": "Zeichen"
+  "CHARACTERS": "Zeichen",
+  "noPacks": "Keine Pakete zum Öffnen verfügbar"
 };
 
 // const Map<String, String> deDE = {

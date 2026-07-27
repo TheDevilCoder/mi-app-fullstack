@@ -7,5 +7,6 @@
   "createAccount": "Create account",
   "forgotPassword": "Forgot password?",
   "invalidCredentials": "Invalid credentials",
-  "unexpectedError": "Unexpected error"
+  "unexpectedError": "Unexpected error",
+  "noPacks": "No packs available to open"
 }
