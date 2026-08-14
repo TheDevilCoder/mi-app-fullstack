@@ -17,6 +17,8 @@ import '../../features/users/users_screen.dart';
 
 import '../../services/token_storage_service.dart';
 import '../../features/packs/packs_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/profile/profile_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -51,8 +53,12 @@ final GoRouter router = GoRouter(
       routes: [
         GoRoute(
           path: AppRoutes.home,
-          redirect: (_, __) => AppRoutes.figus,
+          builder: (context, state) => const HomeScreen(),
         ),
+        // GoRoute(
+        //   path: AppRoutes.home,
+        //   redirect: (_, __) => AppRoutes.figus,
+        // ),
 
         GoRoute(
           path: AppRoutes.figus,
@@ -82,6 +88,11 @@ final GoRouter router = GoRouter(
         GoRoute(
           path: AppRoutes.users,
           builder: (context, state) => const UsersScreen(),
+        ),
+
+        GoRoute(
+          path: AppRoutes.profile,
+          builder: (context, state) => const ProfileScreen(),
         ),
 
         // Ver figuritas normales de otro usuario
@@ -135,7 +146,7 @@ final GoRouter router = GoRouter(
     }
 
     if (loggedIn && isLogin) {
-      return AppRoutes.figus;
+      return AppRoutes.home;
     }
 
     return null;

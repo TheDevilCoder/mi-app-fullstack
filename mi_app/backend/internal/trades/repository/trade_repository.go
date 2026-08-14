@@ -575,3 +575,162 @@ func (r *TradeRepository) scanTradeDetails(
 
 	return trades, nil
 }
+
+// =====================================
+// PENDING RECEIVED COUNT
+// =====================================
+
+func (r *TradeRepository) GetPendingReceivedCount(
+	userID int,
+) (int, error) {
+
+	var count int
+
+	err := r.db.QueryRow(`
+		SELECT COUNT(*)
+		FROM trades
+		WHERE
+			to_user_id = $1
+			AND status = 'pending'
+	`,
+		userID,
+	).Scan(&count)
+
+	return count, err
+}
+
+// =====================================
+// PENDING SENT COUNT
+// =====================================
+
+func (r *TradeRepository) GetPendingSentCount(
+	userID int,
+) (int, error) {
+
+	var count int
+
+	err := r.db.QueryRow(`
+		SELECT COUNT(*)
+		FROM trades
+		WHERE
+			from_user_id = $1
+			AND status = 'pending'
+	`,
+		userID,
+	).Scan(&count)
+
+	return count, err
+}
+
+func (r *TradeRepository) GetDashboardStats(
+	userID int,
+) (received int, sent int, completed int, err error) {
+
+	err = r.db.QueryRow(`
+		SELECT
+			COUNT(*) FILTER (
+				WHERE to_user_id = $1
+				AND status = 'pending'
+			) AS received,
+
+			COUNT(*) FILTER (
+				WHERE from_user_id = $1
+				AND status = 'pending'
+			) AS sent,
+
+			COUNT(*) FILTER (
+				WHERE (from_user_id = $1 OR to_user_id = $1)
+				AND status = 'completed'
+			) AS completed
+
+		FROM trades
+	`,
+		userID,
+	).Scan(
+		&received,
+		&sent,
+		&completed,
+	)
+
+	return
+}
+
+func (r *TradeRepository) GetCompletedCount(
+	userID int,
+) (int, error) {
+
+	var total int
+
+	err := r.db.QueryRow(`
+		SELECT COUNT(*)
+		FROM trades
+		WHERE
+			(from_user_id = $1 OR to_user_id = $1)
+			AND status = 'completed'
+	`,
+		userID,
+	).Scan(&total)
+
+	return total, err
+}
+
+// =====================================
+// UNREAD EVENTS COUNT
+// =====================================
+
+func (r *TradeRepository) GetUnreadEventsCount(
+	userID int,
+) (int, error) {
+
+	var total int
+
+	err := r.db.QueryRow(`
+		SELECT COUNT(*)
+		FROM trade_events te
+		INNER JOIN trades t
+			ON t.id = te.trade_id
+		WHERE
+			te.read_at IS NULL
+			AND te.performed_by_user_id <> $1
+			AND (
+				t.from_user_id = $1
+				OR
+				t.to_user_id = $1
+			)
+	`,
+		userID,
+	).Scan(&total)
+
+	return total, err
+}
+
+// =====================================
+// MARK EVENTS AS READ
+// =====================================
+
+func (r *TradeRepository) MarkEventsAsRead(
+	userID int,
+) error {
+
+	_, err := r.db.Exec(`
+		UPDATE trade_events te
+
+		SET read_at = NOW()
+
+		FROM trades t
+
+		WHERE
+			t.id = te.trade_id
+			AND te.read_at IS NULL
+			AND te.performed_by_user_id <> $1
+			AND (
+				t.from_user_id = $1
+				OR
+				t.to_user_id = $1
+			)
+	`,
+		userID,
+	)
+
+	return err
+}

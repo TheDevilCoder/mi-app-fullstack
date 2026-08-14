@@ -199,6 +199,17 @@ func main() {
 		userUsecase,
 	)
 
+	homeDashboardUsecase := usecase.NewHomeDashboardUsecase(
+		userRepo,
+		userPackRepo,
+		albumRepo,
+		inventoryRepo,
+		tradeRepo,
+	)
+	homeDashboardHandler := appHandler.NewHomeDashboardHandler(
+		homeDashboardUsecase,
+	)
+
 	// =========================
 	// ROUTES
 	// =========================
@@ -321,6 +332,15 @@ func main() {
 	)
 
 	http.HandleFunc(
+		"/home/dashboard",
+		withCORS(
+			middleware.AuthMiddleware(
+				homeDashboardHandler.Dashboard,
+			),
+		),
+	)
+
+	http.HandleFunc(
 		"/album",
 		withCORS(
 			middleware.AuthMiddleware(
@@ -429,6 +449,15 @@ func main() {
 		withCORS(
 			middleware.AuthMiddleware(
 				tradeHandlerInstance.AcceptTrade,
+			),
+		),
+	)
+
+	http.HandleFunc(
+		"/trades/read-events",
+		withCORS(
+			middleware.AuthMiddleware(
+				tradeHandlerInstance.MarkEventsAsRead,
 			),
 		),
 	)

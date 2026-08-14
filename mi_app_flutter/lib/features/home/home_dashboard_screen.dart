@@ -2,15 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/routing/app_routes.dart';
-import '../../services/token_storage_service.dart';
+import '../../services/home_service.dart';
 
-class HomeDashboardScreen extends StatelessWidget {
+//class HomeDashboardScreen extends StatelessWidget {
+class HomeDashboardScreen extends StatefulWidget {
   final Widget child;
 
   const HomeDashboardScreen({
     super.key,
     required this.child,
   });
+
+  @override
+  State<HomeDashboardScreen> createState() => _HomeDashboardScreenState();
+}
+
+class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
+  int unreadTrades = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUnreadTrades();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final location = GoRouterState.of(context).uri.path;
+
+    if (location == AppRoutes.home) {
+      _loadUnreadTrades();
+    }
+  }
+
+  Future<void> _loadUnreadTrades() async {
+    try {
+      final data = await HomeService.getDashboard();
+
+      if (!mounted) return;
+
+      setState(() {
+        unreadTrades = data["notifications"]["unread_trades"] ?? 0;
+      });
+    } catch (_) {}
+  }
 
   int _getIndex(String path) {
     switch (path) {
@@ -72,58 +109,58 @@ class HomeDashboardScreen extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
+              horizontal: 12,
+              vertical: 6,
             ),
             width: double.infinity,
             child: Row(
               children: [
+                GestureDetector(
+                  onTap: () {
+                    context.go(
+                      AppRoutes.home,
+                    );
+                  },
+                  child: const _HubButton(),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
                 const Expanded(
                   child: Text(
-                    "⚙️ HUB",
+                    "Coleccionista",
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: "Cerrar sesión",
-                  icon: const Icon(Icons.logout),
-                  onPressed: () async {
-                    await TokenStorage.clear();
-
-                    if (context.mounted) {
-                      context.go(AppRoutes.login);
-                    }
+                GestureDetector(
+                  onTap: () {
+                    context.go(
+                      AppRoutes.profile,
+                    );
                   },
+                  child: const _ProfileButton(),
                 ),
               ],
             ),
           ),
-          // Container(
-          //   padding: const EdgeInsets.all(16),
-          //   width: double.infinity,
-          //   child: const Text(
-          //     "⚙️ HUB",
-          //     style: TextStyle(
-          //       fontSize: 20,
-          //       fontWeight: FontWeight.bold,
-          //     ),
-          //   ),
-          // ),
           const Divider(),
           Expanded(
-            child: child,
+            child: widget.child,
           ),
           const Divider(),
           BottomNavigationBar(
             currentIndex: currentIndex,
             onTap: (index) {
-              context.go(_route(index));
+              context.go(
+                _route(index),
+              );
             },
             type: BottomNavigationBarType.fixed,
-            items: const [
+            // items: const [
+            items: [
               BottomNavigationBarItem(
                 icon: Icon(Icons.style),
                 label: "Figus",
@@ -140,15 +177,123 @@ class HomeDashboardScreen extends StatelessWidget {
                 icon: Icon(Icons.store),
                 label: "Tienda",
               ),
+              // Icono footer Trade
               BottomNavigationBarItem(
-                icon: Icon(Icons.swap_horiz),
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.swap_horiz),
+                    if (unreadTrades > 0)
+                      Positioned(
+                        right: -8,
+                        top: -8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            "$unreadTrades",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
                 label: "Trades",
               ),
+              // BottomNavigationBarItem(
+              //   icon: Icon(Icons.swap_horiz),
+              //   label: "Trades",
+              // ),
+              // Fin icono footer trade
               BottomNavigationBarItem(
                 icon: Icon(Icons.people),
                 label: "Users",
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HubButton extends StatelessWidget {
+  const _HubButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          width: 1.5,
+        ),
+      ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.home,
+            size: 20,
+          ),
+          SizedBox(
+            height: 2,
+          ),
+          Text(
+            "HUB",
+            style: TextStyle(
+              fontSize: 8,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          width: 1.5,
+        ),
+      ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.person,
+            size: 20,
+          ),
+          SizedBox(
+            height: 2,
+          ),
+          Text(
+            "PERFIL",
+            style: TextStyle(
+              fontSize: 7,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

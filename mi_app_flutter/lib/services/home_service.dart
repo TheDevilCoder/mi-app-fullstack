@@ -62,6 +62,38 @@ class HomeService {
   }
 
   // =========================
+  // HOME DASHBOARD
+  // =========================
+
+  static Future<Map<String, dynamic>> getDashboard() async {
+    final response = await ApiClient.get(
+      "${AppConfig.baseUrl}/home/dashboard",
+      useAuth: true,
+    );
+
+    return _parseMap(response);
+  }
+
+  // =========================
+  // MARK TRADE EVENTS AS READ
+  // =========================
+
+  static Future<void> markTradeEventsAsRead() async {
+    final response = await ApiClient.post(
+      "${AppConfig.baseUrl}/trades/read-events",
+      {},
+      useAuth: true,
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(
+        code: "TRADE_NOTIFICATIONS_ERROR",
+        message: "No se pudieron marcar las notificaciones como leídas",
+      );
+    }
+  }
+
+  // =========================
   // MAP PARSER
   // =========================
 

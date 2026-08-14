@@ -304,3 +304,25 @@ func (r *InventoryRepository) GetInventory(
 
 	return items, nil
 }
+
+func (r *InventoryRepository) GetDuplicateCount(
+	userID int,
+	tenantID int,
+) (int, error) {
+
+	var count int
+
+	err := r.db.QueryRow(`
+		SELECT COALESCE(SUM(quantity - 1), 0)
+		FROM user_inventory_items
+		WHERE
+			user_id = $1
+			AND tenant_id = $2
+			AND quantity > 1
+	`,
+		userID,
+		tenantID,
+	).Scan(&count)
+
+	return count, err
+}

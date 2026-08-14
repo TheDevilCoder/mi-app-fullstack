@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/trade.dart';
 import '../../services/trade_service.dart';
+import '../../services/home_service.dart';
 
 class TradesScreen extends StatefulWidget {
   const TradesScreen({super.key});
@@ -30,6 +31,7 @@ class _TradesScreenState extends State<TradesScreen>
     );
 
     loadTrades();
+    markTradeNotificationsAsRead();
   }
 
   Future<void> loadTrades() async {
@@ -52,6 +54,16 @@ class _TradesScreenState extends State<TradesScreen>
       setState(() {
         loading = false;
       });
+    }
+  }
+
+  Future<void> markTradeNotificationsAsRead() async {
+    try {
+      await HomeService.markTradeEventsAsRead();
+    } catch (e) {
+      debugPrint(
+        "ERROR MARK TRADE EVENTS AS READ: $e",
+      );
     }
   }
 

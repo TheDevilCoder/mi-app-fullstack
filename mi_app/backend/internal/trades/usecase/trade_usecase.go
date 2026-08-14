@@ -457,3 +457,17 @@ func (u *TradeUsecase) AcceptTrade(
 		},
 	)
 }
+
+// ==================================================
+// MARCAR EVENTOS COMO LEÍDOS
+// ==================================================
+
+func (u *TradeUsecase) MarkEventsAsRead(
+	userID int,
+) error {
+
+	return u.repository.MarkEventsAsRead(
+		userID,
+	)
+
+}

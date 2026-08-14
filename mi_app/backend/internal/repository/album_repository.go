@@ -94,3 +94,36 @@ func (r *AlbumRepository) PasteFigurita(userID, tenantID, figuritaID, page, posi
 
 	return err
 }
+
+type AlbumStats struct {
+	Pasted int
+	Total  int
+}
+
+func (r *AlbumRepository) GetAlbumStats(
+	userID int,
+	tenantID int,
+) (int, int, error) {
+
+	var stats AlbumStats
+
+	err := r.db.QueryRow(`
+		SELECT
+			COUNT(*) FILTER (WHERE status = 'pasted') AS pasted,
+			COUNT(*) AS total
+		FROM user_inventory_items
+		WHERE user_id = $1
+		  AND tenant_id = $2
+	`,
+		userID,
+		tenantID,
+	).Scan(
+		&stats.Pasted,
+		&stats.Total,
+	)
+	if err != nil {
+		return 0, 0, err
+	}
+
+	return stats.Pasted, stats.Total, nil
+}

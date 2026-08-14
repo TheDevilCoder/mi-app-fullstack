@@ -487,3 +487,57 @@ func (h *TradeHandler) ConfirmTrade(
 	)
 
 }
+
+// ==================================================
+// MARCAR NOTIFICACIONES COMO LEÍDAS
+// ==================================================
+
+func (h *TradeHandler) MarkEventsAsRead(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	userIDValue := r.Context().Value(
+		middleware.UserIDKey,
+	)
+
+	if userIDValue == nil {
+
+		http.Error(
+			w,
+			"unauthorized",
+			http.StatusUnauthorized,
+		)
+
+		return
+	}
+
+	userID := userIDValue.(int)
+
+	err := h.usecase.MarkEventsAsRead(
+		userID,
+	)
+
+	if err != nil {
+
+		http.Error(
+			w,
+			err.Error(),
+			http.StatusInternalServerError,
+		)
+
+		return
+	}
+
+	w.Header().Set(
+		"Content-Type",
+		"application/json",
+	)
+
+	json.NewEncoder(w).Encode(
+		map[string]string{
+			"status": "ok",
+		},
+	)
+
+}

@@ -16,11 +16,14 @@ class InfiniteCarouselWidget extends StatefulWidget {
 
   final Function(int index)? onChanged;
 
+  final Function(int index)? onTap;
+
   const InfiniteCarouselWidget({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
     this.onChanged,
+    this.onTap,
     this.showSlider = false,
     this.showCounter = false,
   });
@@ -115,12 +118,19 @@ class _InfiniteCarouselWidgetState extends State<InfiniteCarouselWidget> {
                         translateX,
                         0,
                       ),
-                      child: widget.itemBuilder(
-                        context,
-                        realIndex,
-                        isCenter,
-                        scale,
-                        opacity,
+                      child: GestureDetector(
+                        onTap: () {
+                          if (isCenter) {
+                            widget.onTap?.call(realIndex);
+                          }
+                        },
+                        child: widget.itemBuilder(
+                          context,
+                          realIndex,
+                          isCenter,
+                          scale,
+                          opacity,
+                        ),
                       ),
                     ),
                   );
